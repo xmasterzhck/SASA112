@@ -1,0 +1,421 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Group Payout Simulator</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0f1116;
+color:white;
+}
+
+/* Sidebar */
+
+.sidebar{
+position:fixed;
+left:0;
+top:0;
+width:200px;
+height:100%;
+background:#171a22;
+padding-top:20px;
+}
+
+.sidebar h2{
+text-align:center;
+margin-bottom:25px;
+}
+
+.sidebar a{
+display:block;
+padding:10px 20px;
+color:#ccc;
+text-decoration:none;
+}
+
+.sidebar a:hover{
+background:#232733;
+color:white;
+}
+
+/* Header */
+
+.header{
+margin-left:200px;
+background:#1b1f2a;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.counter{
+font-weight:bold;
+}
+
+/* Notification */
+
+.notification{
+position:fixed;
+top:-60px;
+left:50%;
+transform:translateX(-50%);
+background:#1ecb6b;
+padding:12px 25px;
+border-radius:8px;
+transition:0.4s;
+}
+
+/* Main */
+
+.main{
+margin-left:200px;
+padding:30px;
+display:flex;
+gap:25px;
+}
+
+/* Card */
+
+.card{
+background:#1c2130;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+/* Members */
+
+.members{
+width:240px;
+max-height:400px;
+overflow-y:auto;
+}
+
+.member{
+display:flex;
+align-items:center;
+gap:8px;
+padding:5px 0;
+border-bottom:1px solid #333;
+}
+
+.avatar{
+width:22px;
+height:22px;
+border-radius:4px;
+background:#555;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:12px;
+}
+
+/* History */
+
+.history{
+width:320px;
+max-height:400px;
+overflow-y:auto;
+}
+
+.history-item{
+font-size:14px;
+border-bottom:1px solid #333;
+padding:6px 0;
+}
+
+/* Inputs */
+
+input{
+width:100%;
+padding:8px;
+margin:6px 0;
+border:none;
+border-radius:6px;
+background:#111522;
+color:white;
+}
+
+button{
+width:100%;
+padding:10px;
+margin-top:6px;
+border:none;
+border-radius:6px;
+background:#00b06f;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#00d27f;
+}
+
+/* Coins animation */
+
+.coin{
+position:fixed;
+font-size:20px;
+animation:fly 1s linear forwards;
+}
+
+@keyframes fly{
+0%{transform:translateY(0) scale(1);opacity:1;}
+100%{transform:translateY(-120px) scale(0.5);opacity:0;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>SIMULATOR</h2>
+<a href="#">Dashboard</a>
+<a href="#">Members</a>
+<a href="#">Funds</a>
+<a href="#">Payouts</a>
+</div>
+
+<div class="header">
+<div>Group Payout Simulator</div>
+<div class="counter">
+Balance: 🪙 <span id="balance">52410</span> | Members: <span id="memberCount">0</span>
+</div>
+</div>
+
+<div id="notif" class="notification"></div>
+
+<div class="main">
+
+<div class="card" style="width:260px">
+
+<h3>Send Payout</h3>
+
+<input id="username" placeholder="Username">
+<input id="amount" type="number" placeholder="Amount">
+
+<button onclick="sendPayout()">Send</button>
+
+</div>
+
+<div class="card members">
+
+<h3>Members</h3>
+
+<input id="search" placeholder="Search user..." oninput="filterUsers()">
+
+<div id="memberList"></div>
+
+</div>
+
+<div class="card history">
+
+<h3>Activity</h3>
+
+<div id="history"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* DATA */
+
+let balance=52410
+let members=["PlayerOne","CoolBuilder","SpeedRunner","GalaxyKid","NoobMaster"]
+
+/* USERNAME GENERATOR */
+
+const p1=["Pro","Dark","Epic","Mega","Ultra","Hyper","Nova","Shadow","Ghost","Pixel","Cyber","Fire"]
+const p2=["Builder","Gamer","Runner","Knight","Hunter","Coder","Legend","Master","Player","Warrior"]
+
+function randomUser(){
+return p1[Math.floor(Math.random()*p1.length)]+p2[Math.floor(Math.random()*p2.length)]+Math.floor(Math.random()*999)
+}
+
+/* UI */
+
+function refreshMembers(){
+
+const list=document.getElementById("memberList")
+list.innerHTML=""
+
+members.forEach(name=>{
+
+let div=document.createElement("div")
+div.className="member"
+
+let avatar=document.createElement("div")
+avatar.className="avatar"
+avatar.textContent=name[0]
+
+let span=document.createElement("span")
+span.textContent=name
+
+div.appendChild(avatar)
+div.appendChild(span)
+
+list.appendChild(div)
+
+})
+
+document.getElementById("memberCount").textContent=members.length
+
+}
+
+/* SEARCH */
+
+function filterUsers(){
+
+let q=document.getElementById("search").value.toLowerCase()
+document.querySelectorAll(".member").forEach(m=>{
+m.style.display=m.textContent.toLowerCase().includes(q)?"flex":"none"
+})
+
+}
+
+/* HISTORY */
+
+function historyAdd(text){
+
+let h=document.getElementById("history")
+let d=document.createElement("div")
+d.className="history-item"
+d.textContent=text
+
+h.prepend(d)
+
+}
+
+/* NOTIF */
+
+function notify(text){
+
+let n=document.getElementById("notif")
+n.textContent=text
+n.style.top="20px"
+
+setTimeout(()=>n.style.top="-60px",3000)
+
+}
+
+/* RANDOM ACTIVITY */
+
+function join(){
+
+let u=randomUser()
+members.push(u)
+
+refreshMembers()
+
+historyAdd(u+" joined the group")
+
+}
+
+function leave(){
+
+if(members.length<3)return
+
+let i=Math.floor(Math.random()*members.length)
+let u=members[i]
+
+members.splice(i,1)
+
+refreshMembers()
+
+historyAdd(u+" left the group")
+
+}
+
+function chat(){
+
+let u=members[Math.floor(Math.random()*members.length)]
+let msgs=["Hello group","Anyone online?","Working on project","Nice group","Just joined"]
+
+historyAdd(u+": "+msgs[Math.floor(Math.random()*msgs.length)])
+
+}
+
+function payout(){
+
+let u=members[Math.floor(Math.random()*members.length)]
+let a=Math.floor(Math.random()*40)+5
+
+if(balance<a)return
+
+balance-=a
+document.getElementById("balance").textContent=balance
+
+historyAdd("Group paid "+a+" coins to "+u)
+
+}
+
+function activity(){
+
+let actions=[join,leave,chat,payout]
+actions[Math.floor(Math.random()*actions.length)]()
+
+}
+
+setInterval(activity,3000)
+
+/* COIN ANIMATION */
+
+function coins(){
+
+for(let i=0;i<6;i++){
+
+let c=document.createElement("div")
+c.className="coin"
+c.textContent="🪙"
+
+c.style.left=(window.innerWidth/2+Math.random()*40-20)+"px"
+c.style.top=(window.innerHeight/2)+"px"
+
+document.body.appendChild(c)
+
+setTimeout(()=>c.remove(),1000)
+
+}
+
+}
+
+/* SEND PAYOUT */
+
+function sendPayout(){
+
+let user=document.getElementById("username").value
+let amount=parseInt(document.getElementById("amount").value)
+
+if(!user||!amount)return alert("Enter username and amount")
+if(amount>balance)return alert("Not enough balance")
+
+balance-=amount
+document.getElementById("balance").textContent=balance
+
+coins()
+
+notify("SUCCESS: Sent "+amount+" coins to "+user)
+
+historyAdd("Sent "+amount+" coins to "+user)
+
+}
+
+/* INIT */
+
+refreshMembers()
+
+</script>
+
+</body>
+</html>
+```
